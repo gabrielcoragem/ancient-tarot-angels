@@ -49,7 +49,13 @@ export function Reading({ profile, go }: { profile: Profile; go: Go }) {
             {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} style={{ ['--i' as string]: i }} />)}
           </div>
           <p className="body muted">Find a quiet place. Reveal one card at a time and read each message slowly.</p>
-          <button className="btn btn--gold btn--shine" onClick={() => setStarted(true)}>
+          <button
+            className="btn btn--gold btn--shine"
+            onClick={() => {
+              setStarted(true)
+              setTimeout(() => document.querySelector('.spread.is-pending')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+            }}
+          >
             Begin my reading
           </button>
         </div>

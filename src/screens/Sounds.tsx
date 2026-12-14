@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { PageHead } from '../components/ui'
 import { cssVars } from '../components/TarotCard'
-import { SOUND_TRACKS, playSound, setVolume, stopSound, type SoundTrack } from '../lib/audio'
+import { SOUND_TRACKS, canSetVolume, playSound, setVolume, stopSound, type SoundTrack } from '../lib/audio'
 
 const TIMERS = [5, 10, 20, 30]
 /** Breathing guide: 4 s in, 2 s hold, 6 s out. */
@@ -18,6 +18,7 @@ export function Sounds() {
   const [volume, setVol] = useState(0.5)
   const [minutes, setMinutes] = useState(10)
   const [remaining, setRemaining] = useState(0)
+  const [blocked, setBlocked] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
   useEffect(
@@ -37,7 +38,17 @@ export function Sounds() {
 
   const start = (t: SoundTrack) => {
     if (playing?.id === t.id) return stop()
-    playSound(t, volume)
+    setBlocked(false)
+    playSound(t, volume).then((ok) => {
+      if (ok) {
+        requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'smooth' }))
+        return
+      }
+      setBlocked(true)
+      setPlaying(null)
+      setRemaining(0)
+      window.clearInterval(timer.current)
+    })
     setPlaying(t)
     setRemaining(minutes * 60)
     window.clearInterval(timer.current)
@@ -92,7 +103,7 @@ export function Sounds() {
       <section className="panel controls">
         <div>
           <p className="eyebrow">Session length</p>
-          <div className="segmented">
+          <div className="segmented segmented--even">
             {TIMERS.map((m) => (
               <button key={m} className={m === minutes ? 'on' : ''} onClick={() => setMinutes(m)} disabled={!!playing}>
                 {m} min
@@ -100,6 +111,7 @@ export function Sounds() {
             ))}
           </div>
         </div>
+        {canSetVolume ? (
         <label className="field">
           <span>Volume</span>
           <input
@@ -116,7 +128,15 @@ export function Sounds() {
             }}
           />
         </label>
+        ) : (
+          <p className="fine">Use your phone’s volume buttons to adjust the sound. It plays even in silent mode.</p>
+        )}
       </section>
+      {blocked && (
+        <p className="error" role="alert">
+          Your browser blocked the sound. Tap the frequency again — and check that your phone’s volume is up.
+        </p>
+      )}
 
       <ul className="tracks stagger">
         {SOUND_TRACKS.map((tr) => (

@@ -1,4 +1,12 @@
-/** Angelic sound meditations synthesized in the browser (no audio files needed). */
+/**
+ * Angelic sound meditations.
+ *
+ * Each frequency is rendered in the browser into a seamless 10-second stereo WAV loop and played
+ * through a regular <audio> element (not the Web Audio graph). That is what makes it work on phones:
+ * - iPhone: Web Audio is muted by the silent switch; an <audio> element is not.
+ * - It keeps playing with the screen locked and shows on the lock screen (Media Session).
+ * Every partial completes a whole number of cycles in 10 s, so the loop has no click.
+ */
 export type SoundTrack = {
   id: string
   hz: number
@@ -18,98 +26,187 @@ export const SOUND_TRACKS: SoundTrack[] = [
   { id: '963', hz: 963, title: 'Divine Connection', intention: 'Prayer and spiritual peace', color: '#b78fd8' },
 ]
 
-type Engine = {
-  ctx: AudioContext
-  master: GainNode
-  nodes: AudioScheduledSourceNode[]
-}
+const RATE = 22050
+const SECONDS = 10
+const TAU = Math.PI * 2
 
-let engine: Engine | null = null
-
-export function stopSound(fadeSeconds = 1.5) {
-  if (!engine) return
-  const { ctx, master, nodes } = engine
-  const now = ctx.currentTime
-  master.gain.cancelScheduledValues(now)
-  master.gain.setValueAtTime(master.gain.value, now)
-  master.gain.linearRampToValueAtTime(0, now + fadeSeconds)
-  const old = engine
-  engine = null
-  setTimeout(() => {
-    nodes.forEach((n) => {
-      try {
-        n.stop()
-      } catch {
-        /* already stopped */
-      }
-    })
-    old.ctx.close()
-  }, fadeSeconds * 1000 + 100)
-}
-
-export function playSound(track: SoundTrack, volume = 0.5) {
-  stopSound(0.3)
-  const ctx = new AudioContext()
-  const master = ctx.createGain()
-  master.gain.value = 0
-  master.connect(ctx.destination)
-
-  // Soft reverb-like tail with a feedback delay
-  const delay = ctx.createDelay()
-  delay.delayTime.value = 0.35
-  const feedback = ctx.createGain()
-  feedback.gain.value = 0.35
-  const wet = ctx.createGain()
-  wet.gain.value = 0.25
-  delay.connect(feedback).connect(delay)
-  delay.connect(wet).connect(master)
-
-  const merger = ctx.createChannelMerger(2)
-  merger.connect(master)
-  merger.connect(delay)
-
-  const nodes: AudioScheduledSourceNode[] = []
-  const voice = (freq: number, gain: number, channel: 0 | 1 | 'both', type: OscillatorType = 'sine') => {
-    const osc = ctx.createOscillator()
-    osc.type = type
-    osc.frequency.value = freq
-    const g = ctx.createGain()
-    g.gain.value = gain
-    osc.connect(g)
-    if (channel === 'both') {
-      g.connect(merger, 0, 0)
-      g.connect(merger, 0, 1)
-    } else {
-      g.connect(merger, 0, channel)
+/** Render one track into stereo float samples. */
+function render(hz: number): [Float32Array, Float32Array] {
+  const n = RATE * SECONDS
+  const L = new Float32Array(n)
+  const R = new Float32Array(n)
+  // [frequency, gain, pan (-1 left … 1 right), swells with the slow "breath"?]
+  const partials: [number, number, number, boolean][] = [
+    [hz, 0.42, -0.85, false], // core tone, left
+    [hz + 4, 0.42, 0.85, false], // +4 Hz on the right: gentle binaural shimmer (best with headphones)
+    [hz * 2, 0.12, 0, true], // octave above: makes the tone audible on small phone speakers
+    [hz * 1.5, 0.1, 0, true], // perfect fifth: choir-like pad
+    [hz / 2, 0.1, 0, false], // warm drone below (felt on headphones)
+    [hz * 3, 0.035, 0, true], // airy shimmer
+  ]
+  for (const [f, g, pan, swell] of partials) {
+    const step = (TAU * f) / RATE
+    const gl = g * Math.min(1, 1 - pan)
+    const gr = g * Math.min(1, 1 + pan)
+    for (let i = 0; i < n; i++) {
+      // One slow swell per loop (0.1 Hz) — seamless because it is exactly one cycle.
+      const breath = swell ? 0.55 + 0.45 * Math.sin((TAU * i) / n) : 1
+      const s = Math.sin(step * i) * breath
+      L[i] += s * gl
+      R[i] += s * gr
     }
-    osc.start()
-    nodes.push(osc)
-    return g
   }
+  // Circular echo (wraps around the loop, so it stays seamless): a soft "cathedral" tail.
+  for (const [delaySec, amt] of [
+    [0.37, 0.28],
+    [0.73, 0.18],
+  ] as const) {
+    const d = Math.round(delaySec * RATE)
+    const l0 = L.slice()
+    const r0 = R.slice()
+    for (let i = 0; i < n; i++) {
+      const j = (i - d + n) % n
+      L[i] += r0[j] * amt // cross-feed for width
+      R[i] += l0[j] * amt
+    }
+  }
+  // Normalize to a comfortable but clearly audible peak.
+  let peak = 0
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]))
+  const k = 0.89 / (peak || 1)
+  for (let i = 0; i < n; i++) {
+    L[i] *= k
+    R[i] *= k
+  }
+  return [L, R]
+}
 
-  // Core tone with a gentle 4 Hz binaural shimmer (best with headphones)
-  voice(track.hz, 0.18, 0)
-  voice(track.hz + 4, 0.18, 1)
-  // Warm drone an octave below and a perfect fifth for a choir-like pad
-  voice(track.hz / 2, 0.12, 'both')
-  const fifth = voice(track.hz * 1.5, 0.04, 'both', 'triangle')
+function toWav([L, R]: [Float32Array, Float32Array]): Blob {
+  const n = L.length
+  const buf = new ArrayBuffer(44 + n * 4)
+  const v = new DataView(buf)
+  const str = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  str(0, 'RIFF')
+  v.setUint32(4, 36 + n * 4, true)
+  str(8, 'WAVE')
+  str(12, 'fmt ')
+  v.setUint32(16, 16, true)
+  v.setUint16(20, 1, true) // PCM
+  v.setUint16(22, 2, true) // stereo
+  v.setUint32(24, RATE, true)
+  v.setUint32(28, RATE * 4, true)
+  v.setUint16(32, 4, true)
+  v.setUint16(34, 16, true)
+  str(36, 'data')
+  v.setUint32(40, n * 4, true)
+  let o = 44
+  for (let i = 0; i < n; i++) {
+    v.setInt16(o, Math.max(-1, Math.min(1, L[i])) * 0x7fff, true)
+    v.setInt16(o + 2, Math.max(-1, Math.min(1, R[i])) * 0x7fff, true)
+    o += 4
+  }
+  return new Blob([buf], { type: 'audio/wav' })
+}
 
-  // Slow "breathing" swell on the fifth
-  const lfo = ctx.createOscillator()
-  lfo.frequency.value = 0.08
-  const lfoGain = ctx.createGain()
-  lfoGain.gain.value = 0.03
-  lfo.connect(lfoGain).connect(fifth.gain)
-  lfo.start()
-  nodes.push(lfo)
+const urls = new Map<string, string>()
+const urlFor = (t: SoundTrack) => {
+  let url = urls.get(t.id)
+  if (!url) {
+    url = URL.createObjectURL(toWav(render(t.hz)))
+    urls.set(t.id, url)
+  }
+  return url
+}
 
-  master.gain.linearRampToValueAtTime(volume * 0.6, ctx.currentTime + 3)
-  engine = { ctx, master, nodes }
+let audio: HTMLAudioElement | null = null
+let fadeTimer: number | undefined
+let target = 0.7
+
+/** iPhone/iPad ignore element.volume (only the hardware buttons change it). */
+export const canSetVolume = (() => {
+  if (typeof Audio === 'undefined') return true
+  const a = new Audio()
+  a.volume = 0.5
+  return a.volume === 0.5
+})()
+
+function fadeTo(to: number, seconds: number, done?: () => void) {
+  window.clearInterval(fadeTimer)
+  const el = audio
+  if (!el || !canSetVolume || seconds <= 0) {
+    if (el && canSetVolume) el.volume = to
+    done?.()
+    return
+  }
+  const from = el.volume
+  const start = performance.now()
+  fadeTimer = window.setInterval(() => {
+    const p = Math.min(1, (performance.now() - start) / (seconds * 1000))
+    el.volume = from + (to - from) * p
+    if (p >= 1) {
+      window.clearInterval(fadeTimer)
+      done?.()
+    }
+  }, 40)
+}
+
+/** Start a track. Must be called from a tap/click (browsers block autoplay otherwise). */
+export async function playSound(track: SoundTrack, volume = target): Promise<boolean> {
+  target = volume
+  stopSound(0)
+  const el = new Audio(urlFor(track))
+  el.loop = true
+  el.preload = 'auto'
+  el.setAttribute('playsinline', '')
+  if (canSetVolume) el.volume = 0
+  audio = el
+  // Let Web Audio and media play through the silent switch where supported (Safari 16.4+).
+  const nav = navigator as Navigator & { audioSession?: { type: string } }
+  if (nav.audioSession) nav.audioSession.type = 'playback'
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: `${track.title} · ${track.hz} Hz`,
+      artist: 'Ancient Tarot of the Angels',
+      album: 'Sacred Angelic Sounds',
+    })
+  }
+  try {
+    await el.play()
+  } catch {
+    if (audio === el) audio = null
+    return false
+  }
+  fadeTo(volume, 2.5)
+  return true
+}
+
+export function stopSound(fadeSeconds = 1.2) {
+  const el = audio
+  if (!el) return
+  audio = null
+  const finish = () => {
+    el.pause()
+    el.removeAttribute('src')
+    el.load()
+  }
+  if (!canSetVolume || fadeSeconds <= 0) return finish()
+  // Fade this element out without touching a newer one.
+  const from = el.volume
+  const start = performance.now()
+  const t = window.setInterval(() => {
+    const p = Math.min(1, (performance.now() - start) / (fadeSeconds * 1000))
+    el.volume = from * (1 - p)
+    if (p >= 1) {
+      window.clearInterval(t)
+      finish()
+    }
+  }, 40)
 }
 
 export function setVolume(volume: number) {
-  if (!engine) return
-  const { ctx, master } = engine
-  master.gain.cancelScheduledValues(ctx.currentTime)
-  master.gain.linearRampToValueAtTime(volume * 0.6, ctx.currentTime + 0.2)
+  target = volume
+  if (audio && canSetVolume) {
+    window.clearInterval(fadeTimer)
+    audio.volume = volume
+  }
 }

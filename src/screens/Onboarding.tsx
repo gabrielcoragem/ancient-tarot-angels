@@ -54,12 +54,12 @@ export function Onboarding({ onDone }: { onDone: (p: Profile) => void }) {
           ))}
           <div className="halo" />
         </div>
-        <p className="eyebrow rise" style={cssVars({ '--d': '200ms' })}>Welcome, seeker</p>
-        <h1 className="display rise" style={cssVars({ '--d': '320ms' })}>{APP_NAME}</h1>
-        <p className="lead rise" style={cssVars({ '--d': '440ms' })}>
+        <p className="eyebrow rise" style={cssVars({ '--d': '60ms' })}>Welcome, seeker</p>
+        <h1 className="display rise" style={cssVars({ '--d': '140ms' })}>{APP_NAME}</h1>
+        <p className="lead rise" style={cssVars({ '--d': '220ms' })}>
           Your complete reading, daily guidance, angelic sounds and healing prayers — all in one sacred space.
         </p>
-        <button className="btn btn--gold btn--shine rise" style={cssVars({ '--d': '560ms' })} onClick={() => setStep('form')}>
+        <button className="btn btn--gold btn--shine rise" style={cssVars({ '--d': '300ms' })} onClick={() => setStep('form')}>
           Enter the sanctuary
         </button>
       </div>

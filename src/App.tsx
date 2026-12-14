@@ -136,7 +136,7 @@ function TopBar({ profile, go, back }: { profile: ProfileT; go: Go; back?: () =>
         </button>
       ) : (
         <span className="brand">
-          Ancient Tarot <em>of the</em> Angels
+          <span>Ancient Tarot</span> <span><em>of the</em> Angels</span>
         </span>
       )}
       <div className="topbar__right">

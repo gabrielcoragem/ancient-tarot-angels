@@ -156,7 +156,7 @@ export function Guide({ profile }: { profile: Profile }) {
           ))}
         </div>
         <p className="eyebrow">What is your question about?</p>
-        <div className="segmented segmented--scroll">
+        <div className="segmented">
           {GUIDE_AREAS.map((a) => (
             <button type="button" key={a} className={a === area ? 'on' : ''} onClick={() => setArea(a)}>
               {a}
