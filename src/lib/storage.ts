@@ -16,6 +16,14 @@ export function save<T>(key: string, value: T) {
   window.dispatchEvent(new CustomEvent('atota-storage', { detail: key }))
 }
 
+/** Erase everything except the member's profile. */
+export function clearProgress() {
+  Object.keys(localStorage)
+    .filter((k) => k.startsWith(PREFIX) && k !== PREFIX + 'profile')
+    .forEach((k) => localStorage.removeItem(k))
+  window.dispatchEvent(new CustomEvent('atota-storage', { detail: '*' }))
+}
+
 export function clearAll() {
   Object.keys(localStorage)
     .filter((k) => k.startsWith(PREFIX))
@@ -60,6 +68,9 @@ export type GuideEntry = {
   id: string
   question: string
   cardId: number
+  /** All cards drawn (multi-card spreads). Older entries only have cardId. */
+  cardIds?: number[]
+  spread?: string
   area: string
   askedAt: string
 }

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Icon } from '../components/Icon'
+import { PageHead, toast } from '../components/ui'
 import { PRAYERS, type Prayer } from '../data/prayers'
 import { useStored } from '../lib/storage'
 
@@ -9,28 +11,38 @@ export function Prayers() {
   const [open, setOpen] = useState<Prayer | null>(null)
   const [favorites, setFavorites] = useStored<string[]>('favoritePrayers', [])
 
-  const toggleFav = (id: string) =>
+  const toggleFav = (id: string) => {
+    const saved = favorites.includes(id)
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
+    toast(saved ? 'Removed from favorites' : 'Saved to favorites')
+  }
 
   const list = PRAYERS.filter((p) =>
     filter === 'All' ? true : filter === 'Favorites' ? favorites.includes(p.id) : p.category === filter,
   )
 
   if (open) {
+    const fav = favorites.includes(open.id)
     return (
-      <div className="screen">
-        <button className="back" onClick={() => setOpen(null)}>‹ All prayers</button>
-        <section className="panel prayer fade-in">
+      <div className="stack">
+        <button className="link-btn link-btn--back" onClick={() => setOpen(null)}>
+          <Icon name="back" size={16} /> All prayers
+        </button>
+        <section className="panel prayer reveal-text">
+          <div className="prayer__halo" aria-hidden />
           <p className="eyebrow">{open.category} · {open.when}</p>
           <h1 className="display display--sm">{open.title}</h1>
           <p className="prayer__text">{open.text}</p>
           <div className="row">
-            <button className="btn btn--gold" onClick={() => toggleFav(open.id)}>
-              {favorites.includes(open.id) ? '♥ Saved to favorites' : '♡ Save to favorites'}
+            <button className={`btn btn--sm ${fav ? 'btn--ghost' : 'btn--gold'}`} onClick={() => toggleFav(open.id)}>
+              <Icon name="heart" size={18} /> {fav ? 'Saved' : 'Save to favorites'}
             </button>
             {'share' in navigator && (
-              <button className="btn btn--ghost" onClick={() => navigator.share({ title: open.title, text: open.text })}>
-                Share
+              <button
+                className="btn btn--ghost btn--sm"
+                onClick={() => navigator.share({ title: open.title, text: open.text }).catch(() => {})}
+              >
+                <Icon name="share" size={18} /> Share
               </button>
             )}
           </div>
@@ -40,29 +52,28 @@ export function Prayers() {
   }
 
   return (
-    <div className="screen">
-      <header className="hero">
-        <p className="eyebrow">The guide’s healing prayers</p>
-        <h1 className="display display--sm">Words of comfort & strength</h1>
-      </header>
+    <div className="stack stagger">
+      <PageHead eyebrow="The guide’s healing prayers" title="Words of comfort & strength" />
       <div className="segmented segmented--scroll">
         {CATEGORIES.map((c) => (
           <button key={c} className={c === filter ? 'on' : ''} onClick={() => setFilter(c)}>
-            {c}
+            {c === 'Favorites' ? `♥ ${c}` : c}
           </button>
         ))}
       </div>
-      {list.length === 0 && <p className="body muted center">Tap ♡ on any prayer to keep it here.</p>}
-      <ul className="prayer-list">
+      {list.length === 0 && <p className="body muted center-text">Tap “Save to favorites” on any prayer to keep it here.</p>}
+      <ul className="prayer-list stagger" key={filter}>
         {list.map((p) => (
           <li key={p.id}>
             <button className="feature feature--main" onClick={() => setOpen(p)}>
-              <span className="feature__icon">{favorites.includes(p.id) ? '♥' : '✝'}</span>
+              <span className={`feature__icon ${favorites.includes(p.id) ? 'is-fav' : ''}`}>
+                <Icon name={favorites.includes(p.id) ? 'heart' : 'pray'} />
+              </span>
               <span>
                 <strong>{p.title}</strong>
-                <small>{p.when}</small>
+                <small>{p.category} · {p.when}</small>
               </span>
-              <span className="feature__arrow">›</span>
+              <Icon name="arrow" className="feature__arrow" />
             </button>
           </li>
         ))}

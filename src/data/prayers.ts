@@ -137,4 +137,190 @@ Gratitude opens the door to more blessings —
 I keep that door open tonight.
 Amen.`,
   },
+  {
+    id: 'job-interview',
+    title: 'Prayer Before a Job Interview',
+    category: 'Abundance',
+    when: 'Before an interview or an important meeting',
+    text: `Dear angels, walk with me into this room.
+Calm my nerves and steady my voice.
+Help me remember the gifts and experience I bring,
+and let me speak with honesty and warmth.
+If this door is meant for me, help me walk through it with grace.
+If it is not, give me peace and lead me to the right one.
+Amen.`,
+  },
+  {
+    id: 'debts',
+    title: 'Prayer for Relief from Debt',
+    category: 'Abundance',
+    when: 'When bills and debts feel heavy',
+    text: `Heavenly guardians, I bring you this weight I carry.
+Free me from shame and fill me with courage.
+Give me wisdom to make a clear and honest plan,
+patience to follow it one step at a time,
+and open my eyes to help and resources around me.
+Let every small payment be an act of faith.
+I trust that I am not walking this road alone.
+Amen.`,
+  },
+  {
+    id: 'child-far-away',
+    title: 'Prayer for a Child Far Away',
+    category: 'Love',
+    when: 'When you miss a child or grandchild who lives far from you',
+    text: `Guardian angels, go where my arms cannot reach.
+Watch over my child today and keep them safe.
+Wrap them in love when they feel alone,
+guide their choices with wisdom,
+and remind them they are always held in my heart.
+Let the distance between us be filled with your light.
+Amen.`,
+  },
+  {
+    id: 'broken-heart',
+    title: 'Prayer for a Broken Heart',
+    category: 'Love',
+    when: 'After a breakup, a betrayal or a painful loss of love',
+    text: `Archangel Chamuel, angel of love,
+my heart is hurting and I do not know how to mend it.
+Hold the pieces gently while I heal.
+Help me let tears fall without shame,
+and remind me that I am still worthy of love.
+In time, open my heart again to kindness and joy.
+Amen.`,
+  },
+  {
+    id: 'self-worth',
+    title: 'Prayer for Self-Worth',
+    category: 'Love',
+    when: 'When you feel unseen or not good enough',
+    text: `Loving angels, help me see myself as Heaven sees me.
+Quiet the voice that says I am not enough.
+Remind me that I was made with care and purpose,
+that my kindness matters and my story has value.
+Teach me to speak to myself with gentleness,
+and to stand tall in the light I carry.
+Amen.`,
+  },
+  {
+    id: 'sick-loved-one',
+    title: 'Prayer for a Sick Loved One',
+    category: 'Healing',
+    when: 'When someone you love is unwell',
+    text: `Archangel Raphael, angel of healing,
+I lift up someone I love who is not well.
+Surround them with comfort, rest and peace.
+Guide the hands and minds of everyone caring for them,
+and give our family strength and patience.
+Let them feel how deeply they are loved.
+I place them in your gentle care.
+Amen.`,
+  },
+  {
+    id: 'before-surgery',
+    title: 'Prayer Before Surgery',
+    category: 'Healing',
+    when: 'Before a medical procedure, for yourself or someone you love',
+    text: `Dear angels, stay close to me in this moment.
+Calm my fears and slow my breathing.
+Watch over the doctors, nurses and everyone in the room,
+and grant them clear minds and steady hands.
+Wrap me in peace as I rest,
+and be beside me when I wake.
+I place this day in loving hands.
+Amen.`,
+  },
+  {
+    id: 'grief',
+    title: 'Prayer in Times of Grief',
+    category: 'Healing',
+    when: 'When you are missing someone who has passed',
+    text: `Angels of comfort, my heart is full of missing.
+Hold me in the hours when the sorrow is deep.
+Thank you for the love we shared,
+for every memory that still warms my heart.
+Help me carry their love forward in how I live,
+and let me feel their peace surrounding me.
+Love does not end; it only changes form.
+Amen.`,
+  },
+  {
+    id: 'blessing-home',
+    title: 'Blessing for the Home',
+    category: 'Protection',
+    when: 'When moving in, or any time your home needs peace',
+    text: `Archangel Michael and guardian angels,
+bless every room of this home.
+Guard its doors and its windows,
+and let only love, peace and kindness live here.
+May every person who enters feel welcome and safe.
+Fill these walls with laughter, rest and light.
+Amen.`,
+  },
+  {
+    id: 'safe-travels',
+    title: 'Prayer for Safe Travels',
+    category: 'Protection',
+    when: 'Before a trip, by road or by air',
+    text: `Guardian angels, travel with me on this journey.
+Go before me on every road and through every sky.
+Keep me alert, calm and patient,
+and protect everyone traveling beside me.
+Watch over my home and my loved ones while I am away,
+and bring me safely back again.
+Amen.`,
+  },
+  {
+    id: 'night-protection',
+    title: 'Prayer of Protection for the Night',
+    category: 'Protection',
+    when: 'Before you turn off the lights',
+    text: `Angels of the night, stand watch around me.
+Guard my home and everyone I love while we sleep.
+Keep away fear, worry and troubling dreams.
+Cover me with your wings of light,
+and let me rest knowing I am safe.
+Amen.`,
+  },
+  {
+    id: 'forgiveness',
+    title: 'Prayer for Forgiveness',
+    category: 'Peace',
+    when: 'When you are ready to release a hurt or a regret',
+    text: `Archangel Zadkiel, angel of mercy,
+help me lay down the anger I have carried.
+I do not have to excuse what hurt me,
+but I choose to set my own heart free.
+Help me forgive myself for my mistakes, too,
+and to learn from them with kindness.
+Fill the empty space with peace.
+Amen.`,
+  },
+  {
+    id: 'morning-gratitude',
+    title: 'Morning Prayer of Thanks',
+    category: 'Gratitude',
+    when: 'As soon as you wake up',
+    text: `Thank you, angels, for this new morning.
+Thank you for breath in my body and light through the window.
+I welcome this day as a gift.
+Help me notice the blessings hidden in small moments,
+and let me be a blessing to someone else today.
+I begin this day with a grateful heart.
+Amen.`,
+  },
+  {
+    id: 'new-beginning',
+    title: 'Prayer for a New Beginning',
+    category: 'Gratitude',
+    when: 'At the start of a new chapter, season or year',
+    text: `Archangel Gabriel, angel of new beginnings,
+thank you for everything that brought me here.
+I honor the lessons of the past and release what is finished.
+Give me courage to step into this new chapter
+with faith, hope and an open heart.
+I trust that good things are unfolding.
+Amen.`,
+  },
 ]

@@ -1,55 +1,59 @@
+import { useState } from 'react'
+import { Icon } from '../components/Icon'
+import { toast } from '../components/ui'
+import { cssVars } from '../components/TarotCard'
 import { firstName, guardianAngel } from '../lib/reading'
+import { JOURNEY } from '../lib/progress'
 import { useStored, type Profile } from '../lib/storage'
-
-const JOURNEY = [
-  'Say your personal prayer from your reading out loud.',
-  'Write three things you are grateful for.',
-  'Listen to "Release of Fear" (396 Hz) for 10 minutes.',
-  'List every source of income or support you have, however small.',
-  'Do one kind thing for yourself — without guilt.',
-  'Draw a card in Ask the Guide about your biggest worry.',
-  'Clear one drawer, corner or folder. Make space to receive.',
-  'Write down one money decision you have been avoiding.',
-  'Listen to "Heart of Love" (528 Hz) before sleeping.',
-  'Send a kind message to someone you miss.',
-  'Say "no" to one thing that drains you.',
-  'Re-read the "What You Must Release" card of your reading.',
-  'Spend 15 minutes learning something that could increase your income.',
-  'Pray the "Prayer for Open Doors" in the morning.',
-  'Walk outside for 10 minutes and notice beauty.',
-  'Write a letter of forgiveness — you don’t need to send it.',
-  'Take one concrete step toward the plan in your Abundance card.',
-  'Listen to "Clear Mind" (741 Hz) before an important decision.',
-  'Tell someone you trust about a dream you have.',
-  'Look back at your guidance journal. What has changed?',
-  'Celebrate. Write how you feel compared to day one.',
-]
 
 export function Surprise({ profile }: { profile: Profile }) {
   const angel = guardianAngel(profile)
   const [opened, setOpened] = useStored<boolean>('surpriseOpened', false)
   const [done, setDone] = useStored<number[]>('journeyDone', [])
-  const toggle = (i: number) => setDone((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]))
+  const [unwrapping, setUnwrapping] = useState(false)
   const pct = Math.round((done.length / JOURNEY.length) * 100)
+
+  const toggle = (i: number) => {
+    const was = done.includes(i)
+    setDone((d) => (d.includes(i) ? d.filter((x) => x !== i) : [...d, i]))
+    if (!was) toast(done.length + 1 === JOURNEY.length ? 'Journey complete — beautiful work!' : `Day ${i + 1} complete`)
+  }
+
+  const unwrap = () => {
+    navigator.vibrate?.([20, 60, 30])
+    setUnwrapping(true)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.setTimeout(() => setOpened(true), reduce ? 0 : 1300)
+  }
 
   if (!opened) {
     return (
       <div className="screen center surprise-gate">
-        <div className="gift" aria-hidden>🎁</div>
+        <div className={`gift ${unwrapping ? 'is-opening' : ''}`} aria-hidden>
+          <span className="gift__lid" />
+          <span className="gift__box" />
+          <span className="gift__ribbon" />
+          <span className="gift__light" />
+          {unwrapping &&
+            Array.from({ length: 16 }, (_, i) => (
+              <i key={i} className="gift__spark" style={cssVars({ '--a': `${i * 22.5}deg`, '--d': `${90 + (i % 4) * 25}px` })} />
+            ))}
+        </div>
         <p className="eyebrow">Your special surprise</p>
         <h1 className="display display--sm">A gift prepared only for you, {firstName(profile)}</h1>
         <p className="lead">Based on the month you were born, one angel has watched over you from the very beginning.</p>
-        <button className="btn btn--gold" onClick={() => setOpened(true)}>
-          Unwrap my gift
+        <button className="btn btn--gold btn--shine" onClick={unwrap} disabled={unwrapping}>
+          <Icon name="gift" size={18} /> Unwrap my gift
         </button>
       </div>
     )
   }
 
   return (
-    <div className="screen">
-      <section className="panel angel fade-in" style={{ ['--tone' as string]: angel.color }}>
+    <div className="screen stagger">
+      <section className="panel angel" style={cssVars({ '--tone': angel.color })}>
         <div className="angel__halo" aria-hidden />
+        <div className="angel__wings" aria-hidden />
         <p className="eyebrow">Your guardian angel</p>
         <h1 className="display">{angel.name}</h1>
         <p className="title title--question">{angel.title}</p>
@@ -71,8 +75,9 @@ export function Surprise({ profile }: { profile: Profile }) {
             <li key={i}>
               <label className={done.includes(i) ? 'done' : ''}>
                 <input type="checkbox" checked={done.includes(i)} onChange={() => toggle(i)} />
+                <span className="check" aria-hidden><Icon name="check" size={14} /></span>
                 <span className="journey__day">Day {i + 1}</span>
-                <span>{task}</span>
+                <span className="journey__task">{task}</span>
               </label>
             </li>
           ))}

@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import { Icon } from '../components/Icon'
+import { PageHead } from '../components/ui'
+import { cssVars } from '../components/TarotCard'
 import { SOUND_TRACKS, playSound, setVolume, stopSound, type SoundTrack } from '../lib/audio'
 
 const TIMERS = [5, 10, 20, 30]
+/** Breathing guide: 4 s in, 2 s hold, 6 s out. */
+const BREATH = [
+  { label: 'Breathe in', secs: 4 },
+  { label: 'Hold', secs: 2 },
+  { label: 'Breathe out', secs: 6 },
+]
+const CYCLE = BREATH.reduce((s, b) => s + b.secs, 0)
 
 export function Sounds() {
   const [playing, setPlaying] = useState<SoundTrack | null>(null)
@@ -10,10 +20,13 @@ export function Sounds() {
   const [remaining, setRemaining] = useState(0)
   const timer = useRef<number | undefined>(undefined)
 
-  useEffect(() => () => {
-    stopSound(0.5)
-    window.clearInterval(timer.current)
-  }, [])
+  useEffect(
+    () => () => {
+      stopSound(0.5)
+      window.clearInterval(timer.current)
+    },
+    [],
+  )
 
   const stop = () => {
     stopSound()
@@ -41,15 +54,40 @@ export function Sounds() {
     }, 1000)
   }
 
+  const elapsed = playing ? minutes * 60 - remaining : 0
+  const inCycle = elapsed % CYCLE
+  const phase = inCycle < 4 ? BREATH[0] : inCycle < 6 ? BREATH[1] : BREATH[2]
   const mmss = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
 
   return (
-    <div className="screen">
-      <header className="hero">
-        <p className="eyebrow">Sacred angelic sounds</p>
-        <h1 className="display display--sm">Raise your vibration</h1>
-        <p className="lead">Use headphones, close your eyes and breathe slowly. Choose the frequency that matches your intention.</p>
-      </header>
+    <div className="stack stagger">
+      <PageHead
+        eyebrow="Sacred angelic sounds"
+        title="Raise your vibration"
+        lead="Use headphones, close your eyes and follow the breathing light. Choose the frequency that matches your intention."
+      />
+
+      {playing && (
+        <section className="now-playing" style={cssVars({ '--tone': playing.color, '--cycle': `${CYCLE}s` })}>
+          <div className="breath" aria-hidden>
+            <span className="breath__ring" />
+            <span className="breath__ring" />
+            <span className="breath__core" />
+          </div>
+          <p className="breath__label" aria-live="polite">{phase.label}</p>
+          <div>
+            <p className="eyebrow">Now playing · {mmss} left</p>
+            <h2 className="title">{playing.title}</h2>
+            <p className="body muted">{playing.hz} Hz · {playing.intention}</p>
+          </div>
+          <div className="eq" aria-hidden>
+            {[0, 1, 2, 3, 4].map((i) => <i key={i} style={cssVars({ '--i': i })} />)}
+          </div>
+          <button className="btn btn--ghost btn--sm" onClick={stop}>
+            <Icon name="pause" size={16} /> Stop
+          </button>
+        </section>
+      )}
 
       <section className="panel controls">
         <div>
@@ -70,6 +108,7 @@ export function Sounds() {
             max={1}
             step={0.05}
             value={volume}
+            style={cssVars({ '--fill': `${volume * 100}%` })}
             onChange={(e) => {
               const v = Number(e.target.value)
               setVol(v)
@@ -79,32 +118,25 @@ export function Sounds() {
         </label>
       </section>
 
-      {playing && (
-        <section className="now-playing" style={{ ['--tone' as string]: playing.color }}>
-          <div className="orb" aria-hidden>
-            <span />
-            <span />
-            <span />
-          </div>
-          <div>
-            <p className="eyebrow">Now playing · {mmss}</p>
-            <h2 className="title">{playing.title}</h2>
-            <p className="body muted">{playing.hz} Hz · {playing.intention}</p>
-          </div>
-          <button className="btn btn--ghost" onClick={stop}>Stop</button>
-        </section>
-      )}
-
-      <ul className="tracks">
-        {SOUND_TRACKS.map((t) => (
-          <li key={t.id}>
-            <button className={`track ${playing?.id === t.id ? 'is-playing' : ''}`} onClick={() => start(t)} style={{ ['--tone' as string]: t.color }}>
-              <span className="track__hz">{t.hz}<small>Hz</small></span>
-              <span className="track__text">
-                <strong>{t.title}</strong>
-                <small>{t.intention}</small>
+      <ul className="tracks stagger">
+        {SOUND_TRACKS.map((tr) => (
+          <li key={tr.id}>
+            <button
+              className={`track ${playing?.id === tr.id ? 'is-playing' : ''}`}
+              onClick={() => start(tr)}
+              style={cssVars({ '--tone': tr.color })}
+            >
+              <span className="track__hz">
+                {tr.hz}
+                <small>Hz</small>
               </span>
-              <span className="track__play">{playing?.id === t.id ? '❚❚' : '▶'}</span>
+              <span className="track__text">
+                <strong>{tr.title}</strong>
+                <small>{tr.intention}</small>
+              </span>
+              <span className="track__play">
+                <Icon name={playing?.id === tr.id ? 'pause' : 'play'} size={16} />
+              </span>
             </button>
           </li>
         ))}
