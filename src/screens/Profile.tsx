@@ -13,9 +13,9 @@ export function Profile({ profile }: { profile: P }) {
       <section className="panel">
         <dl className="details">
           <dt>Email</dt><dd>{profile.email}</dd>
-          <dt>Birth date</dt><dd>{new Date(profile.birthDate + 'T12:00').toLocaleDateString()}</dd>
+          <dt>Birth date</dt><dd>{new Date(profile.birthDate + 'T12:00').toLocaleDateString('en-US')}</dd>
           <dt>Guardian angel</dt><dd>{angel.name}</dd>
-          <dt>Member since</dt><dd>{new Date(profile.joinedAt).toLocaleDateString()}</dd>
+          <dt>Member since</dt><dd>{new Date(profile.joinedAt).toLocaleDateString('en-US')}</dd>
           <dt>Your guide</dt><dd>{GUIDE_NAME}</dd>
         </dl>
       </section>

@@ -108,7 +108,7 @@ export function Guide({ profile }: { profile: Profile }) {
                 <span>
                   <strong>{h.question}</strong>
                   <small>
-                    {cardById(h.cardId).name} · {h.area} · {new Date(h.askedAt).toLocaleDateString()}
+                    {cardById(h.cardId).name} · {h.area} · {new Date(h.askedAt).toLocaleDateString('en-US')}
                   </small>
                   <em>{answerFor(h).advice}</em>
                 </span>
