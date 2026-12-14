@@ -1,0 +1,10 @@
+{
+  "name": "Ancient Tarot of the Angels",
+  "short_name": "Angel Tarot",
+  "description": "Your complete Angel Tarot reading, daily guidance, angelic sounds and healing prayers.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0a1f",
+  "theme_color": "#0b0a1f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
